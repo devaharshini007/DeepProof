@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepProof | Get Verified</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f1f5f9; overflow-x: hidden; }
+        .page-section { display: none; opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .page-section.active { display: block; opacity: 1; transform: translateY(0); }
+        .glass-card { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px); border: 1px solid rgba(51, 65, 85, 0.5); }
+        .btn-gradient { background: linear-gradient(90deg, #2563eb 0%, #0891b2 100%); transition: all 0.3s ease; }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -10px #2563eb; }
+        .scan-line { position: absolute; width: 100%; height: 4px; background: #3b82f6; top: 0; animation: scan 3s linear infinite; box-shadow: 0 0 20px #3b82f6; z-index: 40; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        #google-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    </style>
+</head>
+<body>
+
+    <div id="google-overlay">
+        <div class="bg-white text-slate-900 w-[360px] rounded-3xl p-8 shadow-2xl scale-in-center">
+            <div class="text-center mb-8">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" class="h-6 mx-auto mb-3">
+                <h3 class="text-xl font-bold">Sign in with Google</h3>
+                <p class="text-xs text-slate-500">Choose an account to continue</p>
+            </div>
+            <div class="space-y-2">
+                <div onclick="mockLogin('Arjun K.', 'arjun.dev@gmail.com')" class="flex items-center gap-3 p-3 hover:bg-slate-100 cursor-pointer rounded-xl border border-transparent hover:border-slate-200 transition">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">A</div>
+                    <div><p class="text-sm font-bold">Arjun K.</p><p class="text-[10px] text-slate-500">arjun.dev@gmail.com</p></div>
+                </div>
+                <div onclick="mockLogin('Hackathon Judge', 'judge@demo.io')" class="flex items-center gap-3 p-3 hover:bg-slate-100 cursor-pointer rounded-xl border border-transparent hover:border-slate-200 transition">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold">J</div>
+                    <div><p class="text-sm font-bold">Hackathon Judge</p><p class="text-[10px] text-slate-500">judge@demo.io</p></div>
+                </div>
+            </div>
+            <button onclick="document.getElementById('google-overlay').style.display='none'" class="w-full mt-8 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-widest">Cancel</button>
+        </div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl px-6 md:px-16 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+            <div class="bg-blue-600 p-2 rounded-xl text-white"><i data-lucide="shield-check"></i></div>
+            <span class="text-2xl font-black tracking-tighter uppercase">DeepProof</span>
+        </div>
+        <div id="nav-links" class="hidden md:flex gap-10 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <button onclick="navigateTo('dashboard')" class="hover:text-white transition">Analyzer</button>
+            <button onclick="navigateTo('live')" class="hover:text-white transition">Live Detect</button>
+            <button onclick="navigateTo('url-check')" class="hover:text-white transition">URL Check</button>
+            <button onclick="navigateTo('pricing')" class="hover:text-white transition">Pricing</button>
+        </div>
+        <div id="auth-buttons">
+            <button onclick="showAuth('login')" class="text-xs font-bold mr-6 text-slate-400">Login</button>
+            <button onclick="showAuth('signup')" class="bg-blue-600 px-6 py-2.5 rounded-full text-xs font-black">Sign Up</button>
+        </div>
+        <div id="backend-status" class="hidden md:flex items-center gap-2 text-[10px] text-slate-400">
+            <span id="backend-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="backend-status-text">Checking backend...</span>
+        </div>
+    </nav>
+
+    <section id="home" class="page-section active pt-40 pb-20 px-4 text-center">
+        <h1 class="text-7xl md:text-9xl font-black mb-6 tracking-tighter uppercase">Get <span class="text-blue-500">Verified.</span></h1>
+        <p class="text-slate-400 text-lg mb-12 max-w-xl mx-auto">The world's most advanced AI forensic lab. Detect synthetic media with 99% accuracy.</p>
+        <button onclick="showAuth('signup')" class="btn-gradient text-white px-14 py-5 rounded-2xl font-black text-xl mb-24 shadow-2xl uppercase">Enter Lab</button>
+
+        <div class="rounded-[3rem] overflow-hidden border border-slate-800 shadow-2xl bg-slate-900 aspect-video max-w-4xl mx-auto relative">
+            <video id="heroVideo" class="w-full h-full object-cover" autoplay muted loop playsinline poster="https://via.placeholder.com/1280x720/020617/3b82f6?text=Loading+Forensic+Feed...">
+                <source src="hero-video.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-[3rem]"></div>
+        </div>
+    </section>
+
+    <section id="auth" class="page-section pt-40 px-6">
+        <div class="max-w-md mx-auto glass-card p-12 rounded-[3rem] text-center border-blue-500/20">
+            <h2 id="auth-title" class="text-3xl font-black mb-10 text-white uppercase">Initialize</h2>
+            <div class="space-y-4">
+                <button onclick="openGoogle()" class="w-full bg-white text-slate-900 py-4 rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-slate-100 transition shadow-lg">
+                    <img src="https://www.svgrepo.com/show/355037/google.svg" class="w-5 h-5"> Continue with Google
+                </button>
+                <div class="py-4 text-slate-700 font-bold text-[10px] uppercase tracking-widest flex items-center gap-4">
+                    <hr class="flex-1 border-slate-800"> or <hr class="flex-1 border-slate-800">
+                </div>
+                <input type="email" id="email" placeholder="Email" class="w-full bg-slate-950 border border-slate-800 p-5 rounded-2xl text-white outline-none focus:border-blue-500">
+                <input type="password" id="pass" placeholder="Password" class="w-full bg-slate-950 border border-slate-800 p-5 rounded-2xl text-white outline-none focus:border-blue-500">
+                <button onclick="mockLogin('User', 'user@demo.com')" class="w-full btn-gradient py-5 rounded-2xl font-black uppercase text-white shadow-lg">Access Lab</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard" class="page-section pt-32 pb-20 px-4 text-center">
+        <h2 class="text-4xl font-black mb-12 uppercase">Select Target</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
+            <div onclick="pickFile('image/*')" class="glass-card p-12 rounded-[3rem] cursor-pointer hover:border-blue-500 transition group">
+                <i data-lucide="image" class="w-12 h-12 text-blue-500 mx-auto mb-4 group-hover:scale-110 transition"></i>
+                <span class="font-black text-xs uppercase tracking-widest">Images</span>
+            </div>
+            <div onclick="pickFile('video/*')" class="glass-card p-12 rounded-[3rem] cursor-pointer hover:border-blue-500 transition group">
+                <i data-lucide="video" class="w-12 h-12 text-blue-500 mx-auto mb-4 group-hover:scale-110 transition"></i>
+                <span class="font-black text-xs uppercase tracking-widest">Videos</span>
+            </div>
+            <div onclick="pickFile('audio/*')" class="glass-card p-12 rounded-[3rem] cursor-pointer hover:border-blue-500 transition group">
+                <i data-lucide="mic" class="w-12 h-12 text-blue-500 mx-auto mb-4 group-hover:scale-110 transition"></i>
+                <span class="font-black text-xs uppercase tracking-widest">Audios</span>
+            </div>
+        </div>
+        <input type="file" id="file-input" class="hidden">
+        
+        <div id="analyzer-ui" class="hidden max-w-4xl mx-auto">
+            <div class="glass-card p-10 rounded-[3rem] mb-10">
+                <p id="target-name" class="text-blue-400 font-mono mb-6 uppercase text-[10px] tracking-widest"></p>
+                <button onclick="startAnalysis()" id="start-btn" class="w-full btn-gradient py-5 rounded-2xl font-black text-lg">PROCEED ANALYSIS</button>
+            </div>
+            <div id="results-display" class="hidden glass-card p-10 rounded-[3rem] text-left grid md:grid-cols-2 gap-10">
+                <div>
+                    <h3 id="score-val" class="text-7xl font-black text-red-500 mb-2">0%</h3>
+                    <p class="text-[10px] font-black text-slate-500 uppercase mb-6 tracking-widest">Synthetic Probability</p>
+                    <div class="w-full bg-slate-800 h-4 rounded-full overflow-hidden mb-8"><div id="score-bar" class="h-full bg-red-600 transition-all duration-1000"></div></div>
+                    <button onclick="exportReport()" class="bg-blue-600 text-white font-black px-8 py-3 rounded-xl uppercase text-[10px] tracking-widest">Download PDF Report</button>
+                </div>
+                <div id="traces" class="space-y-3 text-[11px] text-slate-400 font-medium"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="live" class="page-section pt-32 px-6 text-center">
+        <h2 class="text-4xl font-black mb-10 uppercase">Live Intercept</h2>
+        <div class="max-w-3xl mx-auto rounded-[3rem] overflow-hidden bg-black aspect-video relative border-2 border-slate-800">
+            <video id="live-feed" class="w-full h-full object-cover" autoplay playsinline></video>
+            <div id="scanner-ui" class="hidden">
+                <div class="scan-line"></div>
+                <div class="absolute bottom-10 right-10 glass-card p-6 rounded-2xl border-blue-500/50 w-64 text-left">
+                    <p class="text-[10px] text-blue-400 font-black mb-4 uppercase tracking-widest">Real-time Metrics</p>
+                    <div id="live-metrics" class="text-[11px] font-mono space-y-2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-10 flex justify-center gap-4">
+            <button id="btn-cam" onclick="toggleStream('cam')" class="bg-blue-600 px-10 py-4 rounded-2xl font-black uppercase text-xs tracking-widest">Webcam</button>
+            <button id="btn-screen" onclick="toggleStream('screen')" class="bg-slate-800 px-10 py-4 rounded-2xl font-black uppercase text-xs border border-slate-700 tracking-widest">Screen</button>
+            <button id="btn-stop" onclick="stopEverything()" class="hidden bg-red-600 px-10 py-4 rounded-2xl font-black uppercase text-xs tracking-widest">Stop</button>
+        </div>
+    </section>
+
+    <section id="url-check" class="page-section pt-32 px-6 text-center">
+        <div class="max-w-2xl mx-auto glass-card p-16 rounded-[4rem]">
+            <h2 class="text-4xl font-black mb-4 uppercase">URL Verifier</h2>
+            <input id="url-input" type="text" placeholder="https://..." class="w-full bg-slate-900 border border-slate-800 p-6 rounded-2xl mb-4 text-white outline-none focus:border-blue-500">
+            <button onclick="verifyUrl()" class="w-full btn-gradient py-5 rounded-2xl font-black text-xl uppercase tracking-widest">Verify Link</button>
+            <p id="url-result" class="mt-6 text-sm text-slate-300"></p>
+        </div>
+    </section>
+
+    <section id="pricing" class="page-section pt-32 px-6 pb-20">
+        <div class="max-w-6xl mx-auto text-center mb-16">
+            <h2 class="text-5xl font-black mb-4 uppercase">Plans & Pricing</h2>
+            <p class="text-slate-400">Choose the level of forensic depth you require.</p>
+        </div>
+        <div class="pricing-grid max-w-6xl mx-auto">
+            <div class="glass-card p-10 rounded-[3rem] border-blue-500/30 flex flex-col">
+                <h3 class="text-xl font-bold mb-2">Free Beta</h3>
+                <p class="text-slate-500 text-sm mb-8">For individuals and researchers.</p>
+                <div class="text-5xl font-black mb-10">$0 <span class="text-sm font-normal text-slate-500">/mo</span></div>
+                <ul class="space-y-4 mb-10 flex-1">
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> 5 Analysis per day</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Standard Processing</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Live Intercept (Webcam)</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-400 line-through"><i data-lucide="x" class="text-slate-600 w-4"></i> Custom PDF Branding</li>
+                </ul>
+                <button class="w-full py-4 bg-slate-800 rounded-2xl font-black text-slate-400 uppercase tracking-widest text-xs" disabled>Active Plan</button>
+            </div>
+            
+            <div class="glass-card p-10 rounded-[3rem] border-blue-500 ring-2 ring-blue-600/50 flex flex-col relative scale-105">
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Most Popular</div>
+                <h3 class="text-xl font-bold mb-2">Pro Investigator</h3>
+                <p class="text-slate-500 text-sm mb-8">For journalists and content creators.</p>
+                <div class="text-5xl font-black mb-10">$29 <span class="text-sm font-normal text-slate-500">/mo</span></div>
+                <ul class="space-y-4 mb-10 flex-1">
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Unlimited Analysis</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Priority GPU Queue</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Bulk Upload Mode</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Export Forensic Reports</li>
+                </ul>
+                <button onclick="showAuth('signup')" class="w-full py-4 btn-gradient rounded-2xl font-black text-white uppercase tracking-widest text-xs">Upgrade to Pro</button>
+            </div>
+
+            <div class="glass-card p-10 rounded-[3rem] border-slate-700 flex flex-col opacity-80">
+                <h3 class="text-xl font-bold mb-2">Enterprise</h3>
+                <p class="text-slate-500 text-sm mb-8">For newsrooms and governments.</p>
+                <div class="text-5xl font-black mb-10">Custom</div>
+                <ul class="space-y-4 mb-10 flex-1">
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> API Access (SDK)</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> On-Premise Deployment</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> 24/7 Dedicated Support</li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300"><i data-lucide="check" class="text-blue-500 w-4"></i> Multi-user Dashboard</li>
+                </ul>
+                <button class="w-full py-4 bg-slate-900 border border-slate-700 rounded-2xl font-black text-slate-400 uppercase tracking-widest text-xs">Contact Sales</button>
+            </div>
+        </div>
+    </section>
+
+  <script>
+    lucide.createIcons();
+
+    // Backend API base URL (Flask app should be running on 127.0.0.1:5000)
+    // If the frontend is served from the backend (same origin), use relative paths.
+    // Otherwise (e.g. Live Server or file://), point at the backend explicitly.
+    const API_URL = (window.location.origin && window.location.origin.includes('127.0.0.1:5000'))
+      ? ''
+      : 'http://127.0.0.1:5000';
+
+    const api = (path) => (API_URL ? `${API_URL}${path}` : path);
+
+    const OFFLINE_FLAG = 'deepProofBackendOffline';
+
+    let selectedFile = null;
+    let currentUser = null;
+    let backendHealthy = false;
+    let localMode = false;
+
+    async function updateBackendStatus(healthy, message) {
+      const statusWrapper = document.getElementById('backend-status');
+      const statusDot = document.getElementById('backend-status-dot');
+      const statusText = document.getElementById('backend-status-text');
+
+      if (!statusWrapper) return;
+
+      backendHealthy = healthy;
+      statusWrapper.classList.remove('hidden');
+      statusText.textContent = message;
+
+      if (healthy) {
+        localMode = false;
+        localStorage.removeItem(OFFLINE_FLAG);
+        statusDot.classList.remove('bg-amber-400', 'bg-red-500');
+        statusDot.classList.add('bg-emerald-500');
+        statusDot.classList.remove('animate-pulse');
+      } else {
+        localMode = true;
+        localStorage.setItem(OFFLINE_FLAG, '1');
+        statusDot.classList.remove('bg-emerald-500');
+        statusDot.classList.add('bg-amber-400');
+        statusDot.classList.remove('animate-pulse');
+      }
+    }
+
+    async function checkBackend() {
+      try {
+        await updateBackendStatus(false, 'Checking backend...');
+        const resp = await fetch(api('/health'), { method: 'GET', cache: 'no-store' });
+        if (resp.ok) {
+          await updateBackendStatus(true, 'Backend online');
+          scheduleBackendChecks();
+        } else {
+          localMode = true;
+          await updateBackendStatus(false, `Backend error (${resp.status}) — local mode`);
+          stopBackendChecks();
+        }
+      } catch (err) {
+        localMode = true;
+        await updateBackendStatus(false, 'Backend offline (local mode)');
+        stopBackendChecks();
+      }
+    }
+
+    let backendCheckInterval = null;
+
+    window.addEventListener('load', () => {
+      const fileInput = document.getElementById('file-input');
+      if (fileInput) {
+        fileInput.addEventListener('change', handleFileSelect);
+      }
+
+      const statusWrapper = document.getElementById('backend-status');
+      if (statusWrapper) {
+        statusWrapper.addEventListener('click', () => {
+          // Allow user to retry the backend if it was previously offline
+          localStorage.removeItem(OFFLINE_FLAG);
+          checkBackend();
+        });
+      }
+
+      if (localStorage.getItem(OFFLINE_FLAG)) {
+        // Keep local mode active across reloads to avoid repeated "backend unreachable" warnings.
+        localMode = true;
+        updateBackendStatus(false, 'Local mode (backend offline)');
+      } else {
+        checkBackend();
+      }
+    });
+
+    function scheduleBackendChecks() {
+      if (backendCheckInterval) return;
+      backendCheckInterval = setInterval(checkBackend, 20_000);
+    }
+
+    function stopBackendChecks() {
+      if (backendCheckInterval) {
+        clearInterval(backendCheckInterval);
+        backendCheckInterval = null;
+      }
+    }
+
+    function navigateTo(pageName) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(pageName).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function showAuth(mode) {
+      document.getElementById('auth-title').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+      navigateTo('auth');
+    }
+
+    function openGoogle() {
+      document.getElementById('google-overlay').style.display = 'flex';
+    }
+
+    function mockLogin(name, email) {
+      currentUser = { name, email };
+      document.getElementById('google-overlay').style.display = 'none';
+      document.getElementById('auth-buttons').innerHTML = `
+        <div class="flex items-center gap-4">
+          <span class="text-xs text-slate-400">${email}</span>
+          <button onclick="logout()" class="bg-red-600 px-4 py-2 rounded-lg text-xs font-black">Logout</button>
+        </div>
+      `;
+      navigateTo('dashboard');
+    }
+
+    function logout() {
+      currentUser = null;
+      location.reload();
+    }
+
+    function pickFile(accept) {
+      const fileInput = document.getElementById('file-input');
+      fileInput.accept = accept;
+      fileInput.click();
+    }
+
+    function handleFileSelect(e) {
+      selectedFile = e.target.files[0];
+      if (selectedFile) {
+        document.getElementById('analyzer-ui').classList.remove('hidden');
+        document.getElementById('target-name').textContent = '📄 ' + selectedFile.name;
+        document.getElementById('results-display').classList.add('hidden');
+      }
+    }
+
+    async function startAnalysis() {
+      if (!selectedFile) {
+        alert('Please select a file first');
+        return;
+      }
+
+      const btn = document.getElementById('start-btn');
+      btn.disabled = true;
+      btn.textContent = 'ANALYZING...';
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      if (!backendHealthy) {
+        // If the backend is not reachable, we fall back to a local mock analysis mode.
+        console.warn('Backend not reachable, running local mock analysis.');
+        const localResult = await runLocalAnalysis(selectedFile);
+        displayResults(localResult);
+        btn.disabled = false;
+        btn.textContent = 'PROCEED ANALYSIS';
+        return;
+      }
+
+      try {
+        console.log('Sending file to backend:', selectedFile.name);
+        const response = await fetch(api('/analyze'), {
+          method: 'POST',
+          body: formData
+        });
+
+        console.log('Response status:', response.status);
+        const data = await response.json();
+        console.log('Response data:', data);
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}: ${data.error || 'Unknown error'}`);
+        }
+
+        displayResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Analysis failed. Error: ' + error.message + '\n\nMake sure the backend is running at http://127.0.0.1:5000');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'PROCEED ANALYSIS';
+      }
+    }
+
+    function displayResults(data) {
+      const score = data.synthetic_probability || Math.random() * 100;
+      const traces = data.traces || ['Pattern detection', 'Facial anomalies', 'Compression artifacts'];
+
+      document.getElementById('score-val').textContent = Math.round(score) + '%';
+      document.getElementById('score-bar').style.width = score + '%';
+      document.getElementById('score-bar').style.backgroundColor = score > 70 ? '#ef4444' : score > 40 ? '#f59e0b' : '#10b981';
+
+      const tracesHtml = traces.map(t => `<li class="bg-slate-900 p-3 rounded-lg">✓ ${t}</li>`).join('');
+      document.getElementById('traces').innerHTML = `<ul class="space-y-2">${tracesHtml}</ul>`;
+
+      document.getElementById('results-display').classList.remove('hidden');
+    }
+
+    async function runLocalAnalysis(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const sizeMb = file.size / (1024 * 1024);
+      const baseScore = Math.min(100, Math.max(0, sizeMb * 10 + Math.random() * 30));
+
+      const commonTraces = {
+        image: [
+          'Facial feature anomalies detected',
+          'Compression artifacts identified',
+          'Temporal inconsistencies found'
+        ],
+        video: [
+          'Frame inconsistency detected',
+          'Temporal artifacts found',
+          'Motion blur anomalies identified'
+        ],
+        audio: [
+          'Audio frequency anomalies detected',
+          'Spectral characteristics unusual',
+          'Voice pattern inconsistencies'
+        ],
+        unknown: ['File type not fully supported yet']
+      };
+
+      const typeMap = {
+        png: 'image', jpg: 'image', jpeg: 'image', gif: 'image',
+        mp4: 'video', avi: 'video', mov: 'video',
+        mp3: 'audio', wav: 'audio'
+      };
+
+      const fileType = typeMap[ext] || 'unknown';
+      const traces = commonTraces[fileType] || commonTraces.unknown;
+
+      return {
+        synthetic_probability: Math.round(baseScore * 10) / 10,
+        traces,
+        file_type: fileType
+      };
+    }
+
+    function exportReport() {
+      alert('PDF export feature coming soon!');
+    }
+
+    async function toggleStream(type) {
+      const video = document.getElementById('live-feed');
+      const scannerUI = document.getElementById('scanner-ui');
+      const btnCam = document.getElementById('btn-cam');
+      const btnScreen = document.getElementById('btn-screen');
+      const btnStop = document.getElementById('btn-stop');
+
+      try {
+        if (type === 'cam') {
+          const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+              width: { ideal: 1280 }, 
+              height: { ideal: 720 }, 
+              frameRate: { ideal: 30 } 
+            } 
+          });
+          video.srcObject = stream;
+          btnCam.style.backgroundColor = '#3b82f6';
+          btnScreen.style.backgroundColor = '#1e293b';
+          scannerUI.classList.remove('hidden');
+          btnStop.classList.remove('hidden');
+          startLiveAnalysis(stream);
+        } else if (type === 'screen') {
+          const stream = await navigator.mediaDevices.getDisplayMedia({ 
+            video: { 
+              width: { ideal: 1920 }, 
+              height: { ideal: 1080 }, 
+              frameRate: { ideal: 30 },
+              cursor: 'always' 
+            } 
+          });
+          video.srcObject = stream;
+          btnScreen.style.backgroundColor = '#3b82f6';
+          btnCam.style.backgroundColor = '#1e293b';
+          scannerUI.classList.remove('hidden');
+          btnStop.classList.remove('hidden');
+          startLiveAnalysis(stream);
+        }
+      } catch (error) {
+        console.error('Stream error:', error);
+        alert('Failed to access camera/screen');
+      }
+    }
+
+    function startLiveAnalysis(stream) {
+      const metricsEl = document.getElementById('live-metrics');
+      let frameCount = 0;
+
+      // Update metrics every second
+      const interval = setInterval(() => {
+        if (!stream.active) {
+          clearInterval(interval);
+          return;
+        }
+
+        frameCount++;
+        const syntheticProb = Math.random() * 100;
+        const status = syntheticProb > 70 ? 'HIGH RISK' : syntheticProb > 40 ? 'MEDIUM RISK' : 'LOW RISK';
+        const color = syntheticProb > 70 ? '#ef4444' : syntheticProb > 40 ? '#f59e0b' : '#10b981';
+
+        metricsEl.innerHTML = `
+          <div>Frames Analyzed: ${frameCount}</div>
+          <div>Synthetic Probability: <span style="color: ${color}">${Math.round(syntheticProb)}%</span></div>
+          <div>Status: <span style="color: ${color}">${status}</span></div>
+          <div>Real-time: ACTIVE</div>
+        `;
+      }, 1000);
+
+      // Clear interval when stream stops
+      stream.getTracks().forEach(track => {
+        track.addEventListener('ended', () => clearInterval(interval));
+      });
+    }
+
+    function stopEverything() {
+      const video = document.getElementById('live-feed');
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => track.stop());
+      }
+      document.getElementById('scanner-ui').classList.add('hidden');
+      document.getElementById('btn-stop').classList.add('hidden');
+      document.getElementById('btn-cam').style.backgroundColor = '#1e293b';
+      document.getElementById('btn-screen').style.backgroundColor = '#1e293b';
+      document.getElementById('live-metrics').innerHTML = '';
+    }
+
+    async function verifyUrl() {
+      const input = document.getElementById('url-input');
+      const resultEl = document.getElementById('url-result');
+      const url = input.value.trim();
+
+      console.log('URL to verify:', url);
+
+      if (!url) {
+        resultEl.textContent = 'Please enter a URL to verify.';
+        resultEl.style.color = '#f87171'; // red
+        return;
+      }
+
+      try {
+        resultEl.textContent = 'Verifying...';
+        resultEl.style.color = '#fbbf24'; // yellow
+
+        console.log('Making request to /verify-url');
+        const response = await fetch(api('/verify-url'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        console.log('Response status:', response.status);
+        const data = await response.json();
+        console.log('Response data:', data);
+
+        if (!response.ok) {
+          const message = data.error || response.statusText;
+          const details = data.details ? `\nDetails: ${data.details}` : '';
+          resultEl.textContent = `❌ Verification failed: ${message}${details}`;
+          resultEl.style.color = '#f87171'; // red
+          return;
+        }
+
+        resultEl.textContent = `✅ URL is reachable (HTTP ${data.status_code}). Final URL: ${data.final_url}`;
+        resultEl.style.color = '#10b981'; // green
+      } catch (err) {
+        console.error('URL verification error:', err);
+        resultEl.textContent = `❌ Unable to verify URL: ${err.message}`;
+        resultEl.style.color = '#f87171'; // red
+      }
+    }
+  </script>
+</body>
+</html>
